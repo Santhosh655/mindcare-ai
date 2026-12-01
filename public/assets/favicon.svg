@@ -1,0 +1,11 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MindCare AI favicon">
+  <defs>
+    <linearGradient id="mc-fg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2DD4BF"/>
+      <stop offset=".55" stop-color="#0D9488"/>
+      <stop offset="1" stop-color="#115E59"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 6H42A10 10 0 0 1 52 16V36A10 10 0 0 1 42 46H33L22 57V46A10 10 0 0 1 12 36V16A10 10 0 0 1 22 6Z" fill="url(#mc-fg)"/>
+  <path d="M32 38C22 31 19 25 22 21C25 17 30 18 32 22C34 18 39 17 42 21C45 25 42 31 32 38Z" fill="#fff"/>
+</svg>

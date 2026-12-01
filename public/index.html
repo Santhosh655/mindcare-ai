@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0D9488">
+  <title>MindCare AI — Calm Support Companion</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- 0.8s Loading Splash (removed on window load or 2s fallback) -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <svg class="splash-logo" viewBox="0 0 64 64" width="72" height="72" aria-hidden="true">
+        <defs>
+          <linearGradient id="sp-g" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2DD4BF"/>
+            <stop offset=".55" stop-color="#0D9488"/>
+            <stop offset="1" stop-color="#115E59"/>
+          </linearGradient>
+        </defs>
+        <path class="splash-bubble" d="M22 6H42A10 10 0 0 1 52 16V36A10 10 0 0 1 42 46H33L22 57V46A10 10 0 0 1 12 36V16A10 10 0 0 1 22 6Z" fill="url(#sp-g)" stroke="#0D9488" stroke-width="2"/>
+        <path class="splash-heart" d="M32 38C22 31 19 25 22 21C25 17 30 18 32 22C34 18 39 17 42 21C45 25 42 31 32 38Z" fill="#fff"/>
+        <circle class="splash-spark" cx="47" cy="11" r="2.4" fill="#fff"/>
+      </svg>
+      <div class="wordmark wordmark-lg">
+        <span class="wm-mind">Mind</span><span class="wm-care">Care</span><span class="wm-ai">AI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Ambient Background -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Mobile / Drawer Backdrop -->
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat history">
+      <div class="sidebar-top">
+        <a href="#top" class="brand-lockup" aria-label="MindCare AI">
+          <img src="/assets/logo.svg" alt="" width="30" height="30" class="brand-icon">
+          <span class="wordmark">
+            <span class="wm-mind">Mind</span><span class="wm-care">Care</span><span class="wm-ai">AI</span>
+          </span>
+        </a>
+        <button id="sidebarClose" type="button" class="icon-btn close-btn" aria-label="Close sidebar" title="Close sidebar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="newChatBtn" type="button" class="btn btn-primary btn-block">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>New chat</span>
+        </button>
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="chatSearch" type="search" placeholder="Search conversations…" aria-label="Search conversations" autocomplete="off">
+        </div>
+      </div>
+
+      <nav id="chatList" class="chat-list" aria-label="Saved conversations"></nav>
+
+      <div class="sidebar-footer">
+        <button id="exportDataBtn" type="button" class="btn btn-ghost btn-sm">Export my data (.json)</button>
+        <button id="clearHistoryBtn" type="button" class="btn btn-ghost btn-sm">Clear all history</button>
+        <button id="deleteAllBtn" type="button" class="btn btn-ghost btn-sm">Delete all my data</button>
+      </div>
+    </aside>
+
+    <!-- Main Center Area -->
+    <div class="main-wrap">
+      <header class="topbar" id="top">
+        <div class="topbar-left">
+          <button id="sidebarToggle" type="button" class="icon-btn" aria-label="Toggle sidebar" aria-expanded="true" title="Toggle sidebar">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="brand-lockup topbar-brand">
+            <img src="/assets/logo.svg" alt="" width="28" height="28" class="brand-icon">
+            <span class="wordmark">
+              <span class="wm-mind">Mind</span><span class="wm-care">Care</span><span class="wm-ai">AI</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div class="mode-group" role="radiogroup" aria-label="Support mode">
+            <button type="button" class="mode-btn active" data-mode="normal" title="Listen: warm reflection and gentle listening" aria-checked="true" role="radio">Normal</button>
+            <button type="button" class="mode-btn" data-mode="medium" title="Coach: CBT-style reframing and practical steps" aria-checked="false" role="radio">Medium</button>
+            <button type="button" class="mode-btn" data-mode="pro" title="Deep Care: toolkit, 7-day plan, and doctor notes" aria-checked="false" role="radio">Pro</button>
+            <button type="button" class="mode-btn" data-mode="calm" title="Guided exercises: breathing, grounding, and sleep wind-down" aria-checked="false" role="radio">Calm</button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span id="statusPill" class="status-pill" title="Connection mode">Demo</span>
+          <button id="lightToggle" type="button" class="pill-btn" aria-pressed="false" title="Light-hearted mode: adds gentle uplifting notes when you are doing okay">
+            <span aria-hidden="true">😊</span>
+            <span class="hide-sm">Light</span>
+          </button>
+          <button id="themeToggle" type="button" class="icon-btn" aria-label="Toggle color theme" title="Toggle light/dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="helpNowBtn" type="button" class="btn btn-primary btn-sm help-btn" title="Open verified crisis helplines">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Get help now</span>
+          </button>
+          <button id="quickExitBtn" type="button" class="btn btn-outline btn-sm" title="Quickly leave this page">Quick exit</button>
+          <button id="dashboardToggle" type="button" class="icon-btn" aria-label="Toggle Wellness Dashboard" aria-expanded="true" title="Toggle Wellness Dashboard">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M15 3v18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="chat-area">
+        <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="Conversation messages">
+          <!-- Welcome screen rendered here when active chat has no messages -->
+        </div>
+
+        <div class="composer-wrap">
+          <div class="composer-toolbar">
+            <span class="disclaimer-mini">Educational AI companion, not a doctor or therapist.</span>
+            <button id="exportChatBtn" type="button" class="link-btn" hidden>Export chat (.md)</button>
+          </div>
+          <form id="chatForm" class="composer" novalidate>
+            <textarea id="msgInput" rows="1" placeholder="Share what's on your mind… (Enter to send, Shift+Enter for new line)" aria-label="Message input" disabled></textarea>
+            <div class="composer-controls">
+              <span id="charCounter" class="char-counter" aria-live="off">0/3000</span>
+              <button id="micBtn" type="button" class="icon-btn" aria-label="Voice input" title="Voice input" hidden>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>
+              </button>
+              <button id="stopBtn" type="button" class="btn btn-outline btn-sm" hidden>Stop</button>
+              <button id="sendBtn" type="submit" class="btn btn-primary btn-send" aria-label="Send message" disabled>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <!-- Right Collapsible Wellness Dashboard -->
+    <aside id="dashboardPanel" class="dashboard" aria-label="Wellness Dashboard">
+      <div class="dashboard-header">
+        <h2>Wellness Dashboard</h2>
+        <button id="dashboardClose" type="button" class="icon-btn close-btn" aria-label="Close Wellness Dashboard" title="Close dashboard">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="dashboard-body">
+        <!-- Stat Cards -->
+        <section class="stats-grid" aria-label="Wellbeing summary">
+          <div class="stat-card">
+            <span class="stat-label">Check-ins</span>
+            <strong id="statCheckins" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg mood</span>
+            <strong id="statAvgMood" class="stat-value">—</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Chats</span>
+            <strong id="statChats" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Mode</span>
+            <strong id="statMode" class="stat-value">Normal</strong>
+          </div>
+        </section>
+
+        <!-- Mood Chart -->
+        <section class="card" aria-label="Mood over time">
+          <div class="card-head">
+            <h3>Mood trend</h3>
+            <div class="seg-mini" role="group" aria-label="Mood chart range">
+              <button type="button" class="seg-mini-btn active" data-days="7">7d</button>
+              <button type="button" class="seg-mini-btn" data-days="30">30d</button>
+            </div>
+          </div>
+          <div id="moodChartWrap" class="mood-chart-wrap">
+            <p class="muted-sm">Log a mood check-in to see your trend.</p>
+          </div>
+        </section>
+
+        <!-- Common Themes -->
+        <section class="card" aria-label="Common themes">
+          <div class="card-head">
+            <h3>Common themes</h3>
+          </div>
+          <div id="themesList" class="themes-list">
+            <p class="muted-sm">Themes from your chats appear here.</p>
+          </div>
+        </section>
+
+        <!-- Wellness Tools -->
+        <section class="card" aria-label="Coping tools">
+          <div class="card-head">
+            <h3>Coping tools</h3>
+          </div>
+
+          <div class="tool-tabs" role="tablist" aria-label="Tools">
+            <button type="button" class="tool-tab active" data-tool="breathing" role="tab" aria-selected="true">Breathing</button>
+            <button type="button" class="tool-tab" data-tool="grounding" role="tab" aria-selected="false">5-4-3-2-1</button>
+            <button type="button" class="tool-tab" data-tool="selfcheck" role="tab" aria-selected="false">Self-check</button>
+          </div>
+
+          <!-- Breathing 4-4-4-4 -->
+          <div id="tool-breathing" class="tool-panel active">
+            <p class="muted-sm">Box breathing: inhale 4s, hold 4s, exhale 4s, rest 4s.</p>
+            <div class="breath-stage">
+              <div id="breathCircle" class="breath-circle">
+                <span id="breathCue">Ready</span>
+              </div>
+            </div>
+            <div id="breathStaticSteps" class="breath-static-steps" hidden>
+              <ol>
+                <li>Inhale slowly for 4 seconds</li>
+                <li>Hold gently for 4 seconds</li>
+                <li>Exhale slowly for 4 seconds</li>
+                <li>Rest for 4 seconds</li>
+              </ol>
+            </div>
+            <button id="breathToggleBtn" type="button" class="btn btn-primary btn-block btn-sm">Start breathing</button>
+          </div>
+
+          <!-- Grounding 5-4-3-2-1 -->
+          <div id="tool-grounding" class="tool-panel" hidden>
+            <div id="groundingBox" class="grounding-box">
+              <div class="grounding-step-badge" id="groundingBadge">Step 1 of 5</div>
+              <p id="groundingPrompt" class="grounding-prompt"></p>
+              <div class="grounding-actions">
+                <button id="groundingPrev" type="button" class="btn btn-outline btn-sm">Back</button>
+                <button id="groundingNext" type="button" class="btn btn-primary btn-sm">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Self-check PHQ-2 & GAD-2 -->
+          <div id="tool-selfcheck" class="tool-panel" hidden>
+            <p class="screening-disclaimer">This is a screening tool, not a diagnosis.</p>
+            <div class="seg-mini seg-full" role="group" aria-label="Screening type">
+              <button type="button" class="seg-mini-btn active" data-screen="phq2">PHQ-2 (Mood)</button>
+              <button type="button" class="seg-mini-btn" data-screen="gad2">GAD-2 (Anxiety)</button>
+            </div>
+            <form id="screeningForm" class="screening-form"></form>
+            <div id="screeningResult" class="screening-result" hidden></div>
+          </div>
+        </section>
+
+        <!-- Daily Affirmation -->
+        <section class="card affirmation-card" aria-label="Daily affirmation">
+          <div class="card-head">
+            <h3>Daily affirmation</h3>
+            <button id="nextAffirmationBtn" type="button" class="link-btn">Another</button>
+          </div>
+          <p id="affirmationText" class="affirmation-text"></p>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Interactive Robot "Mindy" -->
+  <div id="robotWrapper" class="robot-wrapper" aria-hidden="true">
+    <div id="robotBubble" class="robot-bubble" hidden></div>
+    <button id="robot" type="button" class="robot-btn" aria-label="Mindy companion">
+      <svg viewBox="0 0 120 120" width="92" height="92" class="robot-svg">
+        <!-- Antenna -->
+        <line x1="60" y1="16" x2="60" y2="26" class="robot-stroke" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="60" cy="13" r="5" class="robot-antenna"/>
+        <!-- Body / Head unified rounded shape -->
+        <rect x="24" y="26" width="72" height="60" rx="28" class="robot-body robot-stroke" stroke-width="3"/>
+        <!-- Visor -->
+        <rect x="34" y="38" width="52" height="30" rx="14" class="robot-visor"/>
+        <!-- Eyes -->
+        <g class="eye" transform="translate(47 53)">
+          <circle cx="0" cy="0" r="8" class="robot-eye-white"/>
+          <circle cx="0" cy="0" r="4" class="pupil robot-pupil"/>
+        </g>
+        <g class="eye" transform="translate(73 53)">
+          <circle cx="0" cy="0" r="8" class="robot-eye-white"/>
+          <circle cx="0" cy="0" r="4" class="pupil robot-pupil"/>
+        </g>
+        <!-- Gentle smile (shown in caring state) -->
+        <path class="robot-smile" d="M53 62 Q60 67 67 62" fill="none" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Lower torso & chest heart -->
+        <rect x="34" y="84" width="52" height="26" rx="13" class="robot-body robot-stroke" stroke-width="3"/>
+        <path class="robot-heart" d="M60 103 C54 98 52 94 54 91.5 C56 89.5 59 90.5 60 93 C61 90.5 64 89.5 66 91.5 C68 94 66 98 60 103Z" fill="#0D9488"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Onboarding Modal -->
+  <div id="onboardingModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="onboardTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-brand">
+        <img src="/assets/logo.svg" alt="" width="40" height="40">
+        <div class="wordmark wordmark-lg">
+          <span class="wm-mind">Mind</span><span class="wm-care">Care</span><span class="wm-ai">AI</span>
+        </div>
+      </div>
+      <h1 id="onboardTitle">Welcome to a calmer space</h1>
+      <p class="modal-copy">
+        MindCare AI is an AI companion, not a doctor or therapist. It can't diagnose or prescribe. In an emergency call 112 or your local emergency number.
+      </p>
+      <div class="field-group">
+        <label for="onboardRegion">Select your region for helpline numbers</label>
+        <select id="onboardRegion" class="select-input">
+          <option value="IN">India (Default)</option>
+          <option value="US">United States</option>
+          <option value="UK">United Kingdom / Ireland</option>
+          <option value="OTHER">Other country</option>
+        </select>
+      </div>
+      <button id="onboardAcceptBtn" type="button" class="btn btn-primary btn-block">I understand</button>
+    </div>
+  </div>
+
+  <!-- Helplines Modal -->
+  <div id="helplinesModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="helplinesTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="helplinesTitle">Free, confidential support</h2>
+        <button id="helplinesClose" type="button" class="icon-btn close-btn" aria-label="Close helplines">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="field-group">
+        <label for="helplinesRegion">Region</label>
+        <select id="helplinesRegion" class="select-input">
+          <option value="IN">India</option>
+          <option value="US">United States</option>
+          <option value="UK">United Kingdom / Ireland</option>
+          <option value="OTHER">Other country</option>
+        </select>
+      </div>
+      <div id="helplinesBody" class="helplines-list"></div>
+    </div>
+  </div>
+
+  <!-- Accessible Confirm / Prompt Modal -->
+  <div id="dialogModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
+    <div class="modal-card modal-card-sm">
+      <h2 id="dialogTitle">Confirm</h2>
+      <p id="dialogMessage" class="modal-copy"></p>
+      <input id="dialogInput" type="text" class="text-input" maxlength="80" hidden>
+      <div class="modal-actions">
+        <button id="dialogCancel" type="button" class="btn btn-outline">Cancel</button>
+        <button id="dialogConfirm" type="button" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/markdown.js" defer></script>
+  <script src="/js/background.js" defer></script>
+  <script src="/js/robot.js" defer></script>
+  <script src="/js/tools.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</body>
+</html>
