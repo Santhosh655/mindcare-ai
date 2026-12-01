@@ -1,5 +1,8 @@
 # MindCare AI — Psychiatric Support Chatbot
+## 🌐 Live Demo
+**[Open MindCare AI →](https://mindcare-ai-b0kz.onrender.com)**
 
+> Hosted on Render's free plan. If it has been idle, the first load can take about a minute.
 **MindCare AI** is an educational, supportive wellbeing companion for stress, anxiety, low mood, sleep difficulties, and loneliness. It provides active listening, CBT-style reframing, guided breathing and grounding exercises, mood tracking, PHQ-2/GAD-2 self-checks, and a regional directory of verified crisis helplines.
 
 > **Important Notice:** MindCare AI is an educational project, **not** a doctor, therapist, or medical device. It never diagnoses mental health conditions, never prescribes or comments on medication dosages, and never replaces professional care.
